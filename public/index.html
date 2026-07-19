@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baby Boss Holdings — Personal Operating System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#15130f;
+  --bg-alt:#1b1811;
+  --surface:#211d15;
+  --surface-2:#2a251a;
+  --gold:#c6a15b;
+  --gold-bright:#e6c684;
+  --cream:#ece3d1;
+  --muted:#a89d86;
+  --muted-2:#766c58;
+  --green:#42583f;
+  --green-bright:#6c8a63;
+  --rule:rgba(236,227,209,0.12);
+  --rule-strong:rgba(198,161,91,0.35);
+  --serif:'Fraunces', serif;
+  --mono:'IBM Plex Mono', monospace;
+  --sans:'Inter', sans-serif;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--cream);
+  font-family:var(--sans);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--gold); color:var(--bg);}
+
+[contenteditable]{outline:none; border-bottom:1px dashed transparent; transition:border-color .15s, background .15s;}
+[contenteditable]:hover{border-bottom-color:var(--rule-strong);}
+[contenteditable]:focus{border-bottom-color:var(--gold); background:rgba(198,161,91,0.06);}
+[contenteditable]:empty:before{content:attr(data-placeholder); color:var(--muted-2); font-style:italic;}
+
+a{color:inherit;}
+.wrap{max-width:1180px; margin:0 auto; padding:0 40px;}
+
+/* ============ LAYOUT ============ */
+.shell{display:flex;}
+.sidenav{
+  position:sticky; top:0; height:100vh; width:230px; flex-shrink:0;
+  border-right:1px solid var(--rule);
+  padding:32px 22px;
+  display:flex; flex-direction:column;
+  overflow-y:auto;
+}
+.sidenav .brandmark{display:flex; align-items:center; gap:10px; margin-bottom:34px;}
+.seal{
+  width:36px; height:36px; border-radius:50%;
+  border:1.5px solid var(--gold);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--serif); font-weight:700; font-size:13px; color:var(--gold);
+  flex-shrink:0;
+}
+.brandmark .bt{font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; color:var(--muted); text-transform:uppercase;}
+.sidenav nav{display:flex; flex-direction:column; gap:2px;}
+.sidenav nav a{
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.05em;
+  color:var(--muted); text-decoration:none;
+  padding:8px 10px; border-radius:3px;
+  display:flex; align-items:center; gap:8px;
+  transition:color .15s, background .15s;
+}
+.sidenav nav a .idx{color:var(--muted-2); width:16px; flex-shrink:0;}
+.sidenav nav a:hover{color:var(--cream); background:var(--surface);}
+.sidenav nav a.active{color:var(--gold-bright); background:var(--surface-2);}
+.sidenav nav a.active .idx{color:var(--gold);}
+.sidenav .foot{margin-top:auto; padding-top:20px; font-family:var(--mono); font-size:9.5px; color:var(--muted-2); letter-spacing:.05em; line-height:1.6;}
+
+.main{flex:1; min-width:0;}
+section{padding:90px 0 30px; border-bottom:1px solid var(--rule);}
+section:last-of-type{border-bottom:none;}
+.eyebrow{
+  font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:14px; display:flex; align-items:center; gap:10px;
+}
+.eyebrow:after{content:''; height:1px; flex:1; background:var(--rule-strong);}
+h1,h2,h3{font-family:var(--serif); font-weight:600; letter-spacing:-.01em;}
+h2{font-size:clamp(28px,3.2vw,40px); margin-bottom:8px;}
+.section-sub{color:var(--muted); font-size:14.5px; max-width:560px; margin-bottom:44px;}
+
+/* ============ COVER ============ */
+.cover{padding-top:64px; border-bottom:1px solid var(--rule);}
+.ticker{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; color:var(--muted-2);
+  white-space:nowrap; overflow:hidden; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);
+  padding:10px 0; margin-bottom:60px;
+}
+.ticker span{padding:0 22px; border-right:1px solid var(--rule);}
+.cover-seal{
+  width:74px; height:74px; border-radius:50%; border:1.5px solid var(--gold);
+  display:flex; align-items:center; justify-content:center; margin-bottom:26px;
+  font-family:var(--serif); font-size:26px; font-weight:700; color:var(--gold);
+}
+.cover h1{font-size:clamp(40px,6.4vw,78px); line-height:0.98; margin-bottom:18px;}
+.cover h1 em{font-style:italic; color:var(--gold);}
+.cover-meta{display:flex; gap:48px; flex-wrap:wrap; margin:40px 0 50px; font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:.06em;}
+.cover-meta div span{display:block; color:var(--cream); font-size:13px; margin-top:4px;}
+.mission-line{
+  font-family:var(--serif); font-style:italic; font-size:clamp(19px,2.2vw,26px);
+  color:var(--cream); border-left:2px solid var(--gold); padding:6px 0 6px 22px; max-width:680px;
+  margin-bottom:60px;
+}
+.mission-line [contenteditable]{display:inline;}
+
+/* ============ RULES STRIP ============ */
+.rules-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:0; border-top:1px solid var(--rule); border-left:1px solid var(--rule);}
+.rule-card{border-right:1px solid var(--rule); border-bottom:1px solid var(--rule); padding:26px 20px; min-height:190px;}
+.rule-card .num{font-family:var(--mono); color:var(--gold); font-size:11px; letter-spacing:.1em;}
+.rule-card h3{font-size:16px; margin:12px 0 8px; line-height:1.25;}
+.rule-card p{font-size:12.5px; color:var(--muted); line-height:1.55;}
+@media (max-width:900px){.rules-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* ============ STRUCTURE / ORG TREE ============ */
+.org{display:flex; flex-direction:column; align-items:center; padding:20px 0 10px;}
+.org-root{
+  font-family:var(--serif); font-weight:700; font-size:20px; color:var(--gold-bright);
+  border:1.5px solid var(--gold); padding:14px 30px; border-radius:4px; letter-spacing:.02em;
+}
+.org-branches{display:flex; gap:0; margin-top:0; width:100%; justify-content:center; flex-wrap:wrap;}
+.org-col{flex:1; min-width:180px; max-width:220px; display:flex; flex-direction:column; align-items:center; position:relative; padding-top:40px;}
+.org-col:before{content:''; position:absolute; top:0; left:50%; width:1px; height:40px; background:var(--rule-strong);}
+.org-head{
+  font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--bg); background:var(--gold); padding:8px 14px; border-radius:3px; text-align:center; width:100%;
+}
+.org-leaf{
+  font-family:var(--sans); font-size:12.5px; color:var(--muted); text-align:center;
+  padding:9px 6px; border-bottom:1px solid var(--rule); width:100%;
+}
+.org-leaf:last-child{border-bottom:none;}
+
+/* ============ DASHBOARD METRICS ============ */
+.metric-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--rule); border:1px solid var(--rule); margin-bottom:40px;}
+.metric{background:var(--bg); padding:26px 22px;}
+.metric .m-label{font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:12px;}
+.metric .m-value{font-family:var(--mono); font-size:26px; font-weight:600; color:var(--gold-bright); min-height:32px;}
+.metric .m-value:before{color:var(--muted-2);}
+@media (max-width:900px){.metric-grid{grid-template-columns:repeat(2,1fr);}}
+
+.priority-list{list-style:none; margin-bottom:10px;}
+.priority-list li{display:flex; align-items:baseline; gap:14px; padding:13px 0; border-bottom:1px solid var(--rule);}
+.priority-list li .p-num{font-family:var(--mono); color:var(--gold); font-size:13px; flex-shrink:0;}
+.priority-list li [contenteditable]{flex:1; font-size:15px;}
+
+/* ============ TABLES / LEDGER ============ */
+table.ledger{width:100%; border-collapse:collapse; margin-bottom:6px;}
+table.ledger th{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--gold);
+  text-align:left; padding:10px 14px; border-bottom:1.5px solid var(--rule-strong);
+}
+table.ledger td{padding:12px 14px; border-bottom:1px solid var(--rule); font-size:13.5px; color:var(--cream); font-family:var(--mono);}
+table.ledger td.note{font-family:var(--sans); color:var(--muted);}
+table.ledger tr:last-child td{border-bottom:none;}
+
+/* two-column stat rows for business/tech/investment sections */
+.stat-rows{border-top:1px solid var(--rule);}
+.stat-row{display:flex; justify-content:space-between; align-items:baseline; padding:15px 0; border-bottom:1px solid var(--rule);}
+.stat-row .s-label{font-size:13.5px; color:var(--muted); display:flex; align-items:baseline; gap:8px;}
+.stat-row .s-label .dot{width:5px; height:5px; border-radius:50%; background:var(--gold); flex-shrink:0;}
+.stat-row .s-value{font-family:var(--mono); font-size:15px; color:var(--gold-bright); text-align:right;}
+
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:60px;}
+@media (max-width:800px){.two-col{grid-template-columns:1fr;}}
+
+/* ============ JOURNAL ============ */
+.journal-q{margin-bottom:26px;}
+.journal-q .q-text{font-family:var(--serif); font-style:italic; font-size:16.5px; color:var(--cream); margin-bottom:8px;}
+.journal-q .q-answer{font-size:14px; color:var(--muted); min-height:24px; border-bottom:1px solid var(--rule); padding-bottom:10px;}
+.journal-q .q-answer:focus, .journal-q .q-answer:hover{color:var(--cream);}
+
+/* ============ VISION BOARD ============ */
+.vision-list{list-style:none; display:flex; flex-direction:column; gap:0;}
+.vision-item{display:flex; align-items:center; gap:16px; padding:14px 0; border-bottom:1px solid var(--rule); cursor:pointer;}
+.vision-item .box{
+  width:18px; height:18px; border:1.5px solid var(--gold); border-radius:3px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; transition:background .15s;
+}
+.vision-item .box:after{content:''; width:9px; height:9px; background:var(--gold); border-radius:1px; opacity:0; transform:scale(0.6); transition:.15s;}
+.vision-item.done .box:after{opacity:1; transform:scale(1);}
+.vision-item .v-text{font-size:15px; flex:1;}
+.vision-item.done .v-text{color:var(--muted-2); text-decoration:line-through;}
+
+/* ============ NUMBERS TABLE ============ */
+.close-quote{
+  font-family:var(--serif); font-style:italic; font-size:clamp(20px,2.6vw,30px); line-height:1.4;
+  max-width:760px; color:var(--gold-bright); margin:30px 0 60px; border-top:1px solid var(--rule-strong); padding-top:30px;
+}
+footer{padding:50px 0 80px; font-family:var(--mono); font-size:10.5px; color:var(--muted-2); letter-spacing:.06em;}
+
+@media (max-width:860px){
+  .sidenav{display:none;}
+  .wrap{padding:0 22px;}
+  section{padding:60px 0 20px;}
+}
+
+/* ============ LOGIN GATE ============ */
+#lockScreen{
+  position:fixed; inset:0; background:var(--bg); z-index:999;
+  display:flex; align-items:center; justify-content:center; padding:20px;
+}
+#lockScreen.hidden{display:none;}
+.lock-card{width:100%; max-width:340px; text-align:center;}
+.lock-card .seal{margin:0 auto 22px; width:52px; height:52px; font-size:18px;}
+.lock-card h2{font-size:22px; margin-bottom:6px;}
+.lock-card p{color:var(--muted); font-size:13px; margin-bottom:28px;}
+.lock-field{margin-bottom:14px; text-align:left;}
+.lock-field label{display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:6px;}
+.lock-field input{
+  width:100%; background:var(--surface); border:1px solid var(--rule); color:var(--cream);
+  padding:11px 12px; border-radius:3px; font-family:var(--sans); font-size:14px;
+}
+.lock-field input:focus{outline:none; border-color:var(--gold);}
+.lock-btn{
+  width:100%; background:var(--gold); color:var(--bg); border:none; padding:12px;
+  font-family:var(--sans); font-weight:600; font-size:14px; border-radius:3px; cursor:pointer; margin-top:8px;
+}
+.lock-btn:hover{background:var(--gold-bright);}
+.lock-btn:disabled{opacity:.6; cursor:default;}
+.lock-msg{margin-top:14px; font-size:12.5px; color:#c17a5a; min-height:16px;}
+#appRoot{display:none;}
+#appRoot.ready{display:block;}
+.signout-btn{
+  position:fixed; top:18px; right:22px; z-index:50; font-family:var(--mono); font-size:10.5px;
+  letter-spacing:.08em; color:var(--muted); background:var(--surface); border:1px solid var(--rule);
+  padding:8px 12px; border-radius:3px; cursor:pointer; text-transform:uppercase;
+}
+.signout-btn:hover{color:var(--cream); border-color:var(--gold);}
+.save-indicator{
+  position:fixed; bottom:18px; right:22px; z-index:50; font-family:var(--mono); font-size:10px;
+  letter-spacing:.08em; color:var(--muted-2); text-transform:uppercase; opacity:0; transition:opacity .3s;
+}
+.save-indicator.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="seal">BB</div>
+    <h2>Baby Boss Holdings</h2>
+    <p>Enter your password to open the dashboard.</p>
+    <form id="loginForm">
+      <div class="lock-field">
+        <label>Password</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" required autofocus>
+      </div>
+      <button type="submit" class="lock-btn" id="loginBtn">Unlock</button>
+      <div class="lock-msg" id="loginMsg"></div>
+    </form>
+  </div>
+</div>
+
+<button class="signout-btn" id="signoutBtn" style="display:none;">Sign out</button>
+<div class="save-indicator" id="saveIndicator">Saved</div>
+
+<div id="appRoot">
+<div class="shell">
+  <aside class="sidenav">
+    <div class="brandmark">
+      <div class="seal">BB</div>
+      <div class="bt">Holdings<br>OS</div>
+    </div>
+    <nav id="navlinks">
+      <a href="#cover"><span class="idx">00</span>Cover</a>
+      <a href="#rules"><span class="idx">01</span>The Five Rules</a>
+      <a href="#structure"><span class="idx">02</span>Structure</a>
+      <a href="#dashboard"><span class="idx">03</span>CEO Dashboard</a>
+      <a href="#emergency"><span class="idx">04</span>Emergency Fund</a>
+      <a href="#retail"><span class="idx">05</span>Retail Division</a>
+      <a href="#tech"><span class="idx">06</span>Tech Division</a>
+      <a href="#investments"><span class="idx">07</span>Investments</a>
+      <a href="#journal"><span class="idx">08</span>CEO Journal</a>
+      <a href="#vision"><span class="idx">09</span>Vision Board</a>
+      <a href="#monthly"><span class="idx">10</span>Monthly Meeting</a>
+      <a href="#numbers"><span class="idx">11</span>Numbers That Matter</a>
+    </nav>
+    <div class="foot">EVERY CEDI<br>HAS A JOB.</div>
+  </aside>
+
+  <main class="main">
+    <div class="wrap">
+
+      <!-- COVER -->
+      <section id="cover" class="cover">
+        <div class="cover-seal">BB</div>
+        <div class="eyebrow">Personal Operating System</div>
+        <h1 contenteditable data-placeholder="Baby Boss Holdings" data-key="cover-name">Baby Boss<br><em>Holdings</em></h1>
+        <div class="mission-line">
+          "Every decision I make today should increase the value of
+          <span contenteditable data-placeholder="Baby Boss Holdings" data-key="mission-name">Baby Boss Holdings</span>
+          tomorrow."
+        </div>
+        <div class="cover-meta">
+          <div>Founder / CEO<span contenteditable data-placeholder="—" data-key="meta-founder"></span></div>
+          <div>Fiscal Year<span contenteditable data-placeholder="—" data-key="meta-year"></span></div>
+          <div>Headquarters<span contenteditable data-placeholder="—" data-key="meta-hq"></span></div>
+          <div>Divisions<span contenteditable data-placeholder="—" data-key="meta-divisions"></span></div>
+        </div>
+      </section>
+      <div class="ticker"><span>PERSONAL FINANCE</span><span>TECH DIVISION</span><span>RETAIL DIVISION</span><span>ASSETS</span><span>KNOWLEDGE</span><span>GOALS</span><span>PERSONAL FINANCE</span><span>TECH DIVISION</span><span>RETAIL DIVISION</span><span>ASSETS</span><span>KNOWLEDGE</span><span>GOALS</span></div>
+
+      <!-- RULES -->
+      <section id="rules">
+        <div class="eyebrow">Operating Principles</div>
+        <h2>The Five Rules</h2>
+        <p class="section-sub">The constitution of the holding company. Everything downstream follows from these.</p>
+        <div class="rules-grid">
+          <div class="rule-card"><div class="num">01</div><h3>I am not an employee</h3><p>Every salary belongs to the company first. The company then decides where the money goes.</p></div>
+          <div class="rule-card"><div class="num">02</div><h3>Every cedi has a job</h3><p>Money without purpose disappears. Every cedi that enters must immediately receive an assignment.</p></div>
+          <div class="rule-card"><div class="num">03</div><h3>Never mix money</h3><p>Every division should know where its money came from. Think like an accountant.</p></div>
+          <div class="rule-card"><div class="num">04</div><h3>Buy assets first</h3><p>Before buying anything, ask: is this an expense, or an asset? An asset brings money.</p></div>
+          <div class="rule-card"><div class="num">05</div><h3>Systems over motivation</h3><p>Motivation won't always show up. The system should keep working when it doesn't.</p></div>
+        </div>
+      </section>
+
+      <!-- STRUCTURE -->
+      <section id="structure">
+        <div class="eyebrow">Org Chart</div>
+        <h2>Company Structure</h2>
+        <p class="section-sub">One holding company, six divisions. Every project you start belongs to one of them.</p>
+        <div class="org">
+          <div class="org-root" contenteditable data-placeholder="Baby Boss Holdings" data-key="org-root">Baby Boss Holdings</div>
+          <div class="org-branches">
+            <div class="org-col"><div class="org-head">Personal Finance</div>
+              <div class="org-leaf">Daily Expenses</div><div class="org-leaf">Emergency Fund</div><div class="org-leaf">Savings</div><div class="org-leaf">Investments</div>
+            </div>
+            <div class="org-col"><div class="org-head">Tech Division</div>
+              <div class="org-leaf">Mobile Apps</div><div class="org-leaf">Websites</div><div class="org-leaf">AI</div><div class="org-leaf">Freelancing</div>
+            </div>
+            <div class="org-col"><div class="org-head">Retail Division</div>
+              <div class="org-leaf" contenteditable data-placeholder="Business name" data-key="org-retail-1">Business name</div>
+              <div class="org-leaf">Sales</div><div class="org-leaf">Stock</div>
+            </div>
+            <div class="org-col"><div class="org-head">Assets</div>
+              <div class="org-leaf">Land</div><div class="org-leaf">Car</div><div class="org-leaf">Equipment</div><div class="org-leaf">Rental Property</div>
+            </div>
+            <div class="org-col"><div class="org-head">Knowledge</div>
+              <div class="org-leaf">Books</div><div class="org-leaf">Courses</div><div class="org-leaf">Certifications</div>
+            </div>
+            <div class="org-col"><div class="org-head">Goals</div>
+              <div class="org-leaf">Short-term</div><div class="org-leaf">Long-term</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD -->
+      <section id="dashboard">
+        <div class="eyebrow">Daily View</div>
+        <h2>CEO Dashboard</h2>
+        <p class="section-sub">What you see the moment you log in. No noise — just where the company stands.</p>
+        <div class="metric-grid">
+          <div class="metric"><div class="m-label">Net Worth</div><div class="m-value" contenteditable data-placeholder="GH₵ —" data-key="d-networth"></div></div>
+          <div class="metric"><div class="m-label">Cash Available</div><div class="m-value" contenteditable data-placeholder="GH₵ —" data-key="d-cash"></div></div>
+          <div class="metric"><div class="m-label">Businesses</div><div class="m-value" contenteditable data-placeholder="—" data-key="d-biz"></div></div>
+          <div class="metric"><div class="m-label">Assets</div><div class="m-value" contenteditable data-placeholder="—" data-key="d-assets"></div></div>
+          <div class="metric"><div class="m-label">Monthly Income</div><div class="m-value" contenteditable data-placeholder="GH₵ —" data-key="d-income"></div></div>
+          <div class="metric"><div class="m-label">Monthly Expenses</div><div class="m-value" contenteditable data-placeholder="GH₵ —" data-key="d-expenses"></div></div>
+          <div class="metric"><div class="m-label">Savings Rate</div><div class="m-value" contenteditable data-placeholder="—%" data-key="d-savings"></div></div>
+          <div class="metric"><div class="m-label">Current Goal Progress</div><div class="m-value" contenteditable data-placeholder="—%" data-key="d-goal"></div></div>
+        </div>
+        <h3 style="font-size:15px; font-family:var(--mono); letter-spacing:.06em; color:var(--muted); text-transform:uppercase; margin-bottom:4px;">Today's Top 3 Priorities</h3>
+        <ul class="priority-list">
+          <li><span class="p-num">01</span><span contenteditable data-placeholder="What moves the company forward today?" data-key="p1"></span></li>
+          <li><span class="p-num">02</span><span contenteditable data-placeholder="What moves the company forward today?" data-key="p2"></span></li>
+          <li><span class="p-num">03</span><span contenteditable data-placeholder="What moves the company forward today?" data-key="p3"></span></li>
+        </ul>
+      </section>
+
+      <!-- EMERGENCY FUND -->
+      <section id="emergency">
+        <div class="eyebrow">Protection</div>
+        <h2>Emergency Fund</h2>
+        <p class="section-sub">Not just a balance — a history. You should be able to see whether you're improving.</p>
+        <table class="ledger">
+          <thead><tr><th>Date</th><th>Amount</th><th>Type</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td contenteditable data-placeholder="—"></td><td contenteditable data-placeholder="—"></td><td contenteditable data-placeholder="—"></td><td class="note" contenteditable data-placeholder="—"></td></tr>
+            <tr><td contenteditable data-placeholder="—"></td><td contenteditable data-placeholder="—"></td><td contenteditable data-placeholder="—"></td><td class="note" contenteditable data-placeholder="—"></td></tr>
+            <tr><td contenteditable data-placeholder="—"></td><td contenteditable data-placeholder="—"></td><td contenteditable data-placeholder="—"></td><td class="note" contenteditable data-placeholder="—"></td></tr>
+          </tbody>
+        </table>
+        <div class="metric-grid" style="grid-template-columns:repeat(3,1fr); margin-top:30px;">
+          <div class="metric"><div class="m-label">Current Balance</div><div class="m-value" contenteditable data-placeholder="GH₵ —" data-key="e-balance"></div></div>
+          <div class="metric"><div class="m-label">Target</div><div class="m-value" contenteditable data-placeholder="GH₵ —" data-key="e-target"></div></div>
+          <div class="metric"><div class="m-label">Completion</div><div class="m-value" contenteditable data-placeholder="—%" data-key="e-completion"></div></div>
+        </div>
+      </section>
+
+      <!-- RETAIL -->
+      <section id="retail">
+        <div class="eyebrow">Division 05</div>
+        <h2 contenteditable data-placeholder="Retail Division" data-key="retail-name">Retail Division</h2>
+        <p class="section-sub">Product business performance, in one glance.</p>
+        <div class="stat-rows">
+          <div class="stat-row"><div class="s-label"><span class="dot"></span>Today's Sales</div><div class="s-value" contenteditable data-placeholder="GH₵ —" data-key="r-today"></div></div>
+          <div class="stat-row"><div class="s-label"><span class="dot"></span>This Month</div><div class="s-value" contenteditable data-placeholder="GH₵ —" data-key="r-month"></div></div>
+          <div class="stat-row"><div class="s-label"><span class="dot"></span>Profit</div><div class="s-value" contenteditable data-placeholder="GH₵ —" data-key="r-profit"></div></div>
+          <div class="stat-row"><div class="s-label"><span class="dot"></span>Stock Remaining</div><div class="s-value" contenteditable data-placeholder="—" data-key="r-stock"></div></div>
+          <div class="stat-row"><div class="s-label"><span class="dot"></span>Best Selling Item</div><div class="s-value" contenteditable data-placeholder="—" data-key="r-best"></div></div>
+        </div>
+      </section>
+
+      <!-- TECH -->
+      <section id="tech">
+        <div class="eyebrow">Division 06</div>
+        <h2>Tech Division</h2>
+        <p class="section-sub">Client work, projects, and revenue from building things.</p>
+        <div class="stat-rows">
+          <div class="stat-row"><div class="s-label"><span class="dot"></span>Projects Completed</div><div class="s-value" contenteditable data-placeholder="—" data-key="t-projects"></div></div>
+          <div class="stat-row"><div class="s-label"><span class="dot"></span>Current Clients</div><div class="s-value" contenteditable data-placeholder="—" data-key="t-clients"></div></div>
+          <div class="stat-row"><div class="s-label"><span class="dot"></span>Revenue This Month</div><div class="s-value" contenteditable data-placeholder="GH₵ —" data-key="t-revenue"></div></div>
+          <div class="stat-row"><div class="s-label"><span class="dot"></span>Outstanding Payments</div><div class="s-value" contenteditable data-placeholder="GH₵ —" data-key="t-outstanding"></div></div>
+          <div class="stat-row"><div class="s-label"><span class="dot"></span>Portfolio Growth</div><div class="s-value" contenteditable data-placeholder="—" data-key="t-growth"></div></div>
+        </div>
+      </section>
+
+      <!-- INVESTMENTS -->
+      <section id="investments">
+        <div class="eyebrow">Capital Deployed</div>
+        <h2>Investments</h2>
+        <p class="section-sub">Where the company's money is working, outside the business.</p>
+        <div class="two-col">
+          <div class="stat-rows">
+            <div class="stat-row"><div class="s-label"><span class="dot"></span>Treasury Bills</div><div class="s-value" contenteditable data-placeholder="GH₵ —" data-key="i-tbills"></div></div>
+            <div class="stat-row"><div class="s-label"><span class="dot"></span>Stocks</div><div class="s-value" contenteditable data-placeholder="GH₵ —" data-key="i-stocks"></div></div>
+            <div class="stat-row"><div class="s-label"><span class="dot"></span>Mutual Funds</div><div class="s-value" contenteditable data-placeholder="GH₵ —" data-key="i-funds"></div></div>
+            <div class="stat-row"><div class="s-label"><span class="dot"></span>Crypto</div><div class="s-value" contenteditable data-placeholder="GH₵ —" data-key="i-crypto"></div></div>
+          </div>
+          <div>
+            <div class="metric" style="border:1px solid var(--rule); padding:30px;">
+              <div class="m-label">Total Investments</div>
+              <div class="m-value" style="font-size:34px;" contenteditable data-placeholder="GH₵ —" data-key="i-total"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- JOURNAL -->
+      <section id="journal">
+        <div class="eyebrow">Nightly Ritual</div>
+        <h2>Daily CEO Journal</h2>
+        <p class="section-sub">Five questions, answered every night. A record of your thinking, not just your finances.</p>
+        <div class="journal-q"><div class="q-text">What did I build today?</div><div class="q-answer" contenteditable data-placeholder="Write your answer..." data-key="j1"></div></div>
+        <div class="journal-q"><div class="q-text">What made money today?</div><div class="q-answer" contenteditable data-placeholder="Write your answer..." data-key="j2"></div></div>
+        <div class="journal-q"><div class="q-text">What wasted money today?</div><div class="q-answer" contenteditable data-placeholder="Write your answer..." data-key="j3"></div></div>
+        <div class="journal-q"><div class="q-text">What did I learn today?</div><div class="q-answer" contenteditable data-placeholder="Write your answer..." data-key="j4"></div></div>
+        <div class="journal-q"><div class="q-text">What is tomorrow's biggest priority?</div><div class="q-answer" contenteditable data-placeholder="Write your answer..." data-key="j5"></div></div>
+      </section>
+
+      <!-- VISION -->
+      <section id="vision">
+        <div class="eyebrow">Destination</div>
+        <h2>Vision Board</h2>
+        <p class="section-sub">Every empire needs a destination. Click a milestone once it's real.</p>
+        <ul class="vision-list" id="visionList">
+          <li class="vision-item" data-key="v1"><div class="box"></div><div class="v-text" contenteditable data-placeholder="Milestone">Buy first land</div></li>
+          <li class="vision-item" data-key="v2"><div class="box"></div><div class="v-text" contenteditable data-placeholder="Milestone">Register first company</div></li>
+          <li class="vision-item" data-key="v3"><div class="box"></div><div class="v-text" contenteditable data-placeholder="Milestone">Build SaaS product</div></li>
+          <li class="vision-item" data-key="v4"><div class="box"></div><div class="v-text" contenteditable data-placeholder="Milestone">Reach GH₵100,000 net worth</div></li>
+          <li class="vision-item" data-key="v5"><div class="box"></div><div class="v-text" contenteditable data-placeholder="Milestone">Buy office space</div></li>
+          <li class="vision-item" data-key="v6"><div class="box"></div><div class="v-text" contenteditable data-placeholder="Milestone">Employ first staff</div></li>
+          <li class="vision-item" data-key="v7"><div class="box"></div><div class="v-text" contenteditable data-placeholder="Milestone">Reach GH₵1,000,000 net worth</div></li>
+        </ul>
+      </section>
+
+      <!-- MONTHLY -->
+      <section id="monthly">
+        <div class="eyebrow">Governance</div>
+        <h2>Monthly CEO Meeting</h2>
+        <p class="section-sub">A meeting with yourself. Write the answers down — they compound.</p>
+        <div class="journal-q"><div class="q-text">What generated the most income this month?</div><div class="q-answer" contenteditable data-placeholder="Write your answer..." data-key="m1"></div></div>
+        <div class="journal-q"><div class="q-text">Which expense gave me real value?</div><div class="q-answer" contenteditable data-placeholder="Write your answer..." data-key="m2"></div></div>
+        <div class="journal-q"><div class="q-text">Which expense was unnecessary?</div><div class="q-answer" contenteditable data-placeholder="Write your answer..." data-key="m3"></div></div>
+        <div class="journal-q"><div class="q-text">Which business grew the fastest?</div><div class="q-answer" contenteditable data-placeholder="Write your answer..." data-key="m4"></div></div>
+        <div class="journal-q"><div class="q-text">Which skill increased my earning potential?</div><div class="q-answer" contenteditable data-placeholder="Write your answer..." data-key="m5"></div></div>
+        <div class="journal-q"><div class="q-text">What one decision would make next month 10% better?</div><div class="q-answer" contenteditable data-placeholder="Write your answer..." data-key="m6"></div></div>
+      </section>
+
+      <!-- NUMBERS -->
+      <section id="numbers">
+        <div class="eyebrow">Reference</div>
+        <h2>The Numbers That Matter</h2>
+        <p class="section-sub">Keep these visible at all times. Everything else is detail.</p>
+        <table class="ledger">
+          <thead><tr><th>Metric</th><th>Why it matters</th></tr></thead>
+          <tbody>
+            <tr><td>Net Worth</td><td class="note">Shows whether you're actually becoming wealthier.</td></tr>
+            <tr><td>Monthly Income</td><td class="note">Measures your earning power.</td></tr>
+            <tr><td>Savings Rate</td><td class="note">Shows how much of your income you're keeping.</td></tr>
+            <tr><td>Emergency Fund</td><td class="note">Protects you from setbacks.</td></tr>
+            <tr><td>Investment Value</td><td class="note">Tracks how much your money is working for you.</td></tr>
+            <tr><td>Business Revenue</td><td class="note">Measures growth of each business.</td></tr>
+            <tr><td>Business Profit</td><td class="note">Revenue alone isn't enough; profit shows what's really left.</td></tr>
+            <tr><td>Cash Available</td><td class="note">Helps you seize opportunities without borrowing.</td></tr>
+          </tbody>
+        </table>
+        <div class="close-quote">
+          Your salary can pay your bills. Your businesses can build your wealth. Your investments can protect and multiply that wealth. Your systems ensure you don't lose it.
+        </div>
+      </section>
+
+      <footer>BABY BOSS HOLDINGS — PERSONAL OPERATING SYSTEM &nbsp;·&nbsp; ALL FIELDS EDITABLE, SAVED AUTOMATICALLY</footer>
+    </div>
+  </main>
+</div>
+</div><!-- /appRoot -->
+
+<script>
+(function(){
+  const lockScreen = document.getElementById('lockScreen');
+  const appRoot = document.getElementById('appRoot');
+  const signoutBtn = document.getElementById('signoutBtn');
+  const saveIndicator = document.getElementById('saveIndicator');
+  const loginForm = document.getElementById('loginForm');
+  const loginBtn = document.getElementById('loginBtn');
+  const loginMsg = document.getElementById('loginMsg');
+
+  const TOKEN_KEY = 'bbh_token';
+  function getToken(){ return localStorage.getItem(TOKEN_KEY); }
+  function setToken(t){ localStorage.setItem(TOKEN_KEY, t); }
+  function clearToken(){ localStorage.removeItem(TOKEN_KEY); }
+
+  function showApp(){
+    lockScreen.classList.add('hidden');
+    appRoot.classList.add('ready');
+    signoutBtn.style.display = 'block';
+    loadAll();
+  }
+  function showLock(msg){
+    lockScreen.classList.remove('hidden');
+    appRoot.classList.remove('ready');
+    signoutBtn.style.display = 'none';
+    if(msg) loginMsg.textContent = msg;
+  }
+
+  // If we already have a token, try it — the server tells us if it's still valid.
+  if(getToken()){
+    loadAll(true);
+  } else {
+    showLock();
+  }
+
+  loginForm.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    loginBtn.disabled = true;
+    loginMsg.textContent = '';
+    const password = document.getElementById('loginPassword').value;
+    try{
+      const res = await fetch('/api/login', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ password })
+      });
+      const body = await res.json();
+      if(!res.ok){
+        loginMsg.textContent = body.error || 'Wrong password';
+      } else {
+        setToken(body.token);
+        showApp();
+      }
+    }catch(err){
+      loginMsg.textContent = 'Could not reach the server. Try again.';
+    }
+    loginBtn.disabled = false;
+  });
+
+  signoutBtn.addEventListener('click', ()=>{
+    clearToken();
+    showLock();
+  });
+
+  function flashSaved(){
+    saveIndicator.classList.add('show');
+    clearTimeout(flashSaved._t);
+    flashSaved._t = setTimeout(()=> saveIndicator.classList.remove('show'), 900);
+  }
+
+  async function loadAll(silentRetry){
+    const token = getToken();
+    if(!token){ showLock(); return; }
+    try{
+      const res = await fetch('/api/data', { headers:{ 'Authorization': 'Bearer ' + token } });
+      if(res.status === 401){
+        clearToken();
+        showLock(silentRetry ? '' : 'Session expired — enter your password again.');
+        return;
+      }
+      const data = await res.json();
+      Object.keys(data).forEach(key => applyValue(key, data[key]));
+      showApp();
+    }catch(err){
+      showLock('Could not reach the server. Try again.');
+    }
+  }
+
+  function applyValue(shortKey, value){
+    const el = document.querySelector('[data-key="'+CSS.escape(shortKey)+'"]');
+    if(!el) return;
+    if(el.classList && el.classList.contains('vision-item')){
+      if(value === 'true') el.classList.add('done');
+      return;
+    }
+    el.textContent = value;
+  }
+
+  function debounce(fn, ms){
+    let t;
+    return function(...args){ clearTimeout(t); t = setTimeout(()=>fn.apply(this,args), ms); };
+  }
+
+  const save = debounce(async function(key, value){
+    const token = getToken();
+    if(!token) return;
+    try{
+      const res = await fetch('/api/data', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ key, value })
+      });
+      if(res.status === 401){ clearToken(); showLock('Session expired — enter your password again.'); return; }
+      if(res.ok) flashSaved();
+    }catch(err){ /* offline or server hiccup — silently skip, next edit will retry */ }
+  }, 500);
+
+  document.querySelectorAll('[contenteditable][data-key]').forEach(el=>{
+    el.addEventListener('input', ()=> save(el.dataset.key, el.textContent));
+  });
+
+  document.querySelectorAll('.vision-item[data-key]').forEach(item=>{
+    item.addEventListener('click', (e)=>{
+      if(e.target.closest('.v-text') && document.activeElement === e.target) return;
+      item.classList.toggle('done');
+      save(item.dataset.key, item.classList.contains('done') ? 'true' : 'false');
+    });
+  });
+
+  // scroll spy
+  const links = document.querySelectorAll('#navlinks a');
+  const sections = Array.from(links).map(a=>document.querySelector(a.getAttribute('href')));
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        const id = '#'+entry.target.id;
+        links.forEach(l=> l.classList.toggle('active', l.getAttribute('href')===id));
+      }
+    });
+  }, {rootMargin:'-40% 0px -55% 0px'});
+  sections.forEach(s=> s && io.observe(s));
+})();
+</script>
+</body>
+</html>
